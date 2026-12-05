@@ -30,11 +30,13 @@ void setup() {
   // Buzzer
   pinMode(buzzer, OUTPUT);
   digitalWrite(buzzer, LOW);
+  // the first status to node-red
+  Serial.println("Status: Unarmed");
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
-  // LED
+  // button
   currentButtonState = digitalRead(button);
   if (currentButtonState == HIGH &&  previousButtonState == LOW){
     if(turnedOn == LOW){
@@ -42,6 +44,8 @@ void loop() {
       digitalWrite(LED1, HIGH);
       digitalWrite(LED2, LOW);
       turnedOn = HIGH;
+
+      Serial.println("Status: Armed");
     }
     else{
       // disarm alarm
@@ -50,7 +54,7 @@ void loop() {
       turnedOn = LOW;
       alarmTriggered = LOW;
       noTone(buzzer);
-      Serial.println("Unarmed");
+      Serial.println("Status: Unarmed");
     }
   }
    previousButtonState = currentButtonState;
@@ -70,12 +74,12 @@ void loop() {
      Serial.print("Distance: ");
      Serial.print(distance);
      Serial.println(" cm");
+     
       delay(500);
-      Serial.println("Armed");
 
       if( distance < 20 && distance>0){
         alarmTriggered = HIGH;
-        Serial.println("Triggered");
+        Serial.println("Status: Triggered");
       }
       delay(100);
       //test test
