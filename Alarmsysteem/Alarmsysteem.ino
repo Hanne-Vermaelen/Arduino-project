@@ -14,6 +14,18 @@ bool alarmTriggered = LOW;
 long duration;
 float distance;
 
+//millis 
+unsigned long previousSensorTime = 0;
+unsigned long sensorInterval = 500;
+
+unsigned long previousBlinkTime = 0;
+unsigned long blinkInterval = 200;
+
+unsigned long previousButtonTime = 0;
+unsigned long buttonInterval = 50;
+
+bool ledState = LOW;
+
 void setup() {
   // put your setup code here, to run once:
   // LED 
@@ -36,10 +48,18 @@ void setup() {
 
 void loop() {
   // put your main code here, to run repeatedly:
+
+  //current time
+  unsigned long currentTime = millis();
   // button
   currentButtonState = digitalRead(button);
-  if (currentButtonState == HIGH &&  previousButtonState == LOW){
+  if (currentButtonState == HIGH &&  previousButtonState == LOW && 
+    currentTime - previousButtonTime >= buttonInterval){
+
+     previousButtonTime = currentTime;
+
     if(turnedOn == LOW){
+      
       // arm the alarm
       digitalWrite(LED1, HIGH);
       digitalWrite(LED2, LOW);
@@ -51,8 +71,10 @@ void loop() {
       // disarm alarm
       digitalWrite(LED1, LOW);
       digitalWrite(LED2, HIGH);
+
       turnedOn = LOW;
       alarmTriggered = LOW;
+      ledState = LOW;
       noTone(buzzer);
       Serial.println("Status: Unarmed");
     }
@@ -61,39 +83,54 @@ void loop() {
 
     // distance sensor
     if(turnedOn == HIGH && alarmTriggered == LOW) {
-      digitalWrite(trigPin, LOW);
-      delayMicroseconds(2);
+      
+      if(currentTime - previousSensorTime >= sensorInterval){
+        previousSensorTime = currentTime;
 
-      digitalWrite(trigPin, HIGH);
-      delayMicroseconds(10);
-      digitalWrite(trigPin, LOW);
+        digitalWrite(trigPin, LOW);
+        delayMicroseconds(2);
 
-     duration = pulseIn(echoPin, HIGH);
-     distance = (duration* 0.0343)/2;
+        digitalWrite(trigPin, HIGH);
+        delayMicroseconds(10);
+        digitalWrite(trigPin, LOW);
 
-     Serial.print("Distance: ");
-     Serial.print(distance);
-     Serial.println(" cm");
-     
-      delay(500);
+        duration = pulseIn(echoPin, HIGH, 30000);
+        distance = (duration* 0.0343)/2;
 
-      if( distance < 20 && distance>0){
+       Serial.print("Distance: ");
+       Serial.print(distance);
+       Serial.println(" cm");
+
+      
+
+        if( distance < 20 && distance>0){
         alarmTriggered = HIGH;
+        previousBlinkTime = currentTime;
         Serial.println("Status: Triggered");
+        }
       }
-      delay(100);
-      //test test
-      }
+    }  
+    
+      
         // alarm
-      if( alarmTriggered == HIGH){
-        digitalWrite(LED1, HIGH);
-        tone(buzzer, 1000);
-        delay(200);
-        digitalWrite(LED1, LOW);
-        noTone(buzzer);
-        delay(200);
-      }
+      if( alarmTriggered == HIGH && turnedOn == HIGH){
+        if(currentTime - previousBlinkTime >= blinkInterval){
+          previousBlinkTime = currentTime;
 
-    }
+          //change ledstate
+          ledState = !ledState;
+          digitalWrite(LED1, ledState);
+
+          //buzzer on and off
+          if(ledState == HIGH){
+            tone(buzzer, 1000);
+          }
+          else{
+            noTone(buzzer);
+          }
+         }
+        }
+
+}
 
 
