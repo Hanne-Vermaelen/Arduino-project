@@ -34,6 +34,7 @@ void setup() {
   pinMode(button, INPUT_PULLUP);
   //distance sensor
   Serial.begin(9600);
+  Serial.println("ARDUINO CONNECTED");
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
   // Initially the alarm is turned off
@@ -43,7 +44,7 @@ void setup() {
   pinMode(buzzer, OUTPUT);
   digitalWrite(buzzer, LOW);
   // the first status to node-red
-  Serial.println("Status: Unarmed");
+  Serial.println("STATUS: UNARMED");
 }
 
 void loop() {
@@ -65,7 +66,7 @@ void loop() {
       digitalWrite(LED2, LOW);
       turnedOn = HIGH;
 
-      Serial.println("Status: Armed");
+      Serial.println("STATUS: ARMED");
     }
     else{
       // disarm alarm
@@ -76,7 +77,7 @@ void loop() {
       alarmTriggered = LOW;
       ledState = LOW;
       noTone(buzzer);
-      Serial.println("Status: Unarmed");
+      Serial.println("STATUS: UNARMED");
     }
   }
    previousButtonState = currentButtonState;
@@ -97,7 +98,7 @@ void loop() {
         duration = pulseIn(echoPin, HIGH, 30000);
         distance = (duration* 0.0343)/2;
 
-       Serial.print("Distance: ");
+       Serial.print("DISTANCE: ");
        Serial.print(distance);
        Serial.println(" cm");
 
@@ -106,7 +107,7 @@ void loop() {
         if( distance < 20 && distance>0){
         alarmTriggered = HIGH;
         previousBlinkTime = currentTime;
-        Serial.println("Status: Triggered");
+        Serial.println("STATUS: TRIGGERED");
         }
       }
     }  
