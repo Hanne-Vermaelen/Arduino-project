@@ -1,0 +1,131 @@
+[
+    {
+        "id": "c1efca8760f84f02",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "1d650147669ba8a2",
+        "type": "serial in",
+        "z": "c1efca8760f84f02",
+        "name": "input",
+        "serial": "a33e7b5bdd430180",
+        "x": 130,
+        "y": 120,
+        "wires": [
+            [
+                "ed2734c1e3d1add7",
+                "0f7f4f6300188afd"
+            ]
+        ]
+    },
+    {
+        "id": "ed2734c1e3d1add7",
+        "type": "function",
+        "z": "c1efca8760f84f02",
+        "name": "function 1",
+        "func": "let line = String(msg.payload).trim();\n\n//check alarm status\nif(line.startsWith(\"STATUS:\")){\n    let status = line.replace(\"STATUS:\", \"\").trim();\n\n    return{\n        payload:{\n            status: status,\n            lastEvent: \"Status updated: \" + status\n        }\n    };\n}\n\n//check distance\nif(line.startsWith(\"DISTANCE:\")) {\n    let distance = parseFloat(line.replace(\"DISTANCE:\", \"\").trim());\n\n    if(!isNaN(distance)) {\n        return{\n            payload: {\n                distance: distance\n            }\n        };\n    }\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 140,
+        "wires": [
+            [
+                "3794c1cf0431f98c"
+            ]
+        ]
+    },
+    {
+        "id": "0f7f4f6300188afd",
+        "type": "debug",
+        "z": "c1efca8760f84f02",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 500,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "3794c1cf0431f98c",
+        "type": "ui_template",
+        "z": "c1efca8760f84f02",
+        "group": "6fcc469a204ae713",
+        "name": "Alarm Dashboard",
+        "order": 0,
+        "width": "13",
+        "height": "17",
+        "format": "<div class=\"alarm-dashboard\">\n    <header class=\"dashboard-header\">\n        <div>\n            <h1>SECURITY SYSTEM</h1>\n            <p> ALARM MONITORING</p>\n        </div>\n        <div class=\"shield-icon\">\n            <svg xmlns=\"http://www.w3.org/2000/svg\"\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"rgba(255,255,255,0.85)\"\n                stroke-width=\"1.5\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\">\n\n            \n            \n                <path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\" />\n                \n                <path d=\"m9 12 2 2 4-4\"/>\n            </svg>\n        </div>\n    </header>\n    <section class=\"status-card\">\n        <p class=\"card-label\">SYSTEM STATUS</p>\n\n        <h2 id=\"alarm-status\">UNARMED</h2>\n\n        <p id=\"status-description\">\n            system is currently turned off.\n        </p>\n    </section>\n        <section class=\"info-card distance-card\">\n            <p class=\"card-label\">DISTANCE</p>\n            <div class=\"gauge-container\">\n                <div class=\"gauge\">\n                    <div class=\"gauge-inner\">\n                        <span id=\"distance\">--</span>\n                        <small>cm</small>\n                    </div>\n                </div>\n            </div>\n\n            <p class=\"sensor-label\">Ultrasonic sensor</p>\n            \n        </section>\n\n    </div>\n\n    <section class=\"history-card\">\n        <h3>System information</h3>\n        <p id=\"last-event\">System initialized. Waiting for data...</p>\n    </section>\n</div>\n\n<style>\n    .alarm-dashboard {\n        background: \n        radial-gradient(circle at center,\n        rgba(0,110,255,.25)0%,\n        rgba(0,50,100,.15) 35%,\n        #020b15 80%);\n        max-width: 1400px;\n        margin: auto;\n\n        color:#CCD0CF;\n        padding: 30px;\n        font-family: Arial, sans-serif;\n        min-height: 100vh;\n    }\n\n    .dashboard-header {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n\n        margin-bottom: 35px;\n        padding: 35px;\n\n        background: rgba(255,255,255,0.05);\n        border: 1px solid rgba(255,255,255,0.08);\n\n        backdrop-filter: blur(20px);\n\n        border-radius: 28px;\n    }\n\n    .dashboard-header h1 {\n        font-size: 56px;\n        margin: 0;\n        font-weight: 700;\n        color: #fff;\n        letter-spacing: 2px;\n    }\n\n    .dashboard-header p {\n        color: rgba(255,255,255,0.5);\n        font-size: 20px;\n        letter-spacing: 4px;\n        margin-top: 10px;\n    }\n\n    .shield-icon {\n        opacity: 0.9;\n        padding-right: 20px;\n    }\n\n    .shield-icon svg{\n      width: 100px;\n      height: 100px;\n    }\n\n    .status-card {\n        background: rgba(255,255,255,0.06);\n        border: 1px solid rgba(255,255,255,0.08);\n        backdrop-filter: blur(20px);\n        padding: 40px;\n        border-radius: 28px;\n        margin-bottom: 30px;\n        box-shadow: 0 10px 40px rgba(0,0,0,0.3);\n    }\n\n    .card-label {\n        color: rgba(255,255,255,0.55);\n        font-size: 24px;\n        font-weight: 600;\n        letter-spacing: 3px;\n        margin-bottom: 10px;\n    }\n\n    .status-card h2 {\n        color: white;\n        font-size: 72px;\n        font-weight: 700;\n        margin: 10px 0;\n    }\n    \n    .distance-card {\n        background: rgba(255,255,255,0.06);\n        border: 1px solid rgba(255,255,255,0.08);\n\n        backdrop-filter: blur(20px);\n        padding: 30px;\n        border-radius: 28px;\n        text-align: center;\n        box-shadow: 0 10px 40px rgba(0,0,0,0.3);\n    }\n\n    .gauge-container {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        \n        padding: 20px;\n    }\n\n    .gauge {\n        width: 220px;\n        height: 220px;\n        \n        border-radius: 50%;\n        \n        background: conic-gradient(\n        #0077ff 0deg,\n        rgba(255,255,255,0.1) 0deg\n        );\n        \n        display: flex;\n        justify-content: center;\n        align-items: center;\n        \n        box-shadow: 0 0 25px rgba(0,150,255,0.3);\n        \n        transition: background 0.3s ease;\n    }\n\n    .gauge-inner {\n        width: 180px;\n        height: 180px;\n        \n        border-radius: 50%;\n        \n        background: #071525;\n        \n        display: flex;\n        flex-direction: column;\n        justify-content: center;\n        align-items: center;\n    }\n\n    .gauge-inner #distance {\n        font-size: 52px;\n        font-weight: bold;\n        color: white;\n    }\n\n    .gauge-inner small{\n        font-size: 18px;\n        color: rgba(255,255,255,0.6);\n        margin-top: 5px;\n    }\n\n    .sensor-label {\n    color: rgba(255,255,255,0.6);\n    font-size: 18px;\n    }\n\n   \n\n    .alarm-dashboard h1,\n    .alarm-dashboard h2,\n    .alarm-dashboard h3,\n    .alarm-dashboard p,\n    .alarm-dashboard span,\n    .alarm-dashboard small {\n        background: transparent !important;\n        background-color: transparent !important;\n        box-shadow: none !important;\n        border: none !important;\n    }\n\n\n    \n    @media (max-width: 600px) {\n    \n    .alarm-dashboard {\n    padding: 15px;\n    }\n    \n    .dashboard-header {\n    padding: 20px;\n    }\n    \n    .dashboard-header h1 {\n    font-size: 28px;\n    }\n    \n    .dashboard-header p {\n    font-size: 12px;\n    letter-spacing: 2px;\n    }\n    \n    .shield-icon {\n    padding-right: 0;\n    }\n    \n    .shield-icon svg {\n    width: 55px;\n    height: 55px;\n    }\n    \n    .status-card {\n    padding: 25px;\n    }\n    \n    .status-card h2 {\n    font-size: 42px;\n    }\n    \n    #status-description {\n    font-size: 18px;\n    }\n    \n    .card-label {\n    font-size: 18px;\n    }\n    }\n\n    </style>\n\n    <script>\n    (function(scope) {\n        scope.$watch('msg', function(msg) {\n            if(!msg || !msg.payload) return;\n\n            //update alarm status\n            if(msg.payload.status) {\n                let status = msg.payload.status;\n\n                document.getElementById(\"alarm-status\").textContent = status;\n\n                let description = document.getElementById(\"status-description\");\n               \n\n                if(status === \"UNARMED\") {\n                    description.textContent = \n                    \"System is currently turned off.\";\n\n                }\n\n                else if( status === \"ARMED\"){\n                    description.textContent = \n                    \"System is armed and monitoring\";\n\n                }\n\n                else if(status === \"TRIGGERED\") {\n                    description.textContent = \n                    \"Movement detected! Alarm triggered\";\n\n                }\n\n               \n            }\n\n            //update distance gauge\n            if(msg.payload.distance !== undefined) {\n                \n                let distance = Number(msg.payload.distance);\n                if(!Number.isFinite(distance)) return;\n\n                document.getElementById(\"distance\").textContent =\n                distance.toFixed(1);\n\n\n                let percentage = \n                Math.min(Math.max(distance, 0),300);\n\n                let degrees = percentage * 3.6;\n\n                document.querySelector(\".gauge\").style.background = \n                `conic-gradient(\n                    #0077ff 0deg,\n                    #00bfff ${degrees}deg,\n                    rgba(255,255,255,0.1) ${degrees}deg\n                )`;\n            }\n        });\n    })(scope);\n    </script>\n        ",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 410,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a33e7b5bdd430180",
+        "type": "serial-port",
+        "name": "",
+        "serialport": "COM3",
+        "serialbaud": "115200",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": "1000"
+    },
+    {
+        "id": "6fcc469a204ae713",
+        "type": "ui_group",
+        "name": "Group1OnPage1",
+        "tab": "64ae6ef68ed9242e",
+        "order": 1,
+        "disp": true,
+        "width": "13",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "64ae6ef68ed9242e",
+        "type": "ui_tab",
+        "name": "Page1",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "dc43d5ad97b01371",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.1.1",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
