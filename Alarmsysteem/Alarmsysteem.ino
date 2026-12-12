@@ -1,3 +1,26 @@
+#include <AccelStepper.h>
+#define IN1 5
+#define IN2 4
+#define IN3 3
+#define IN4 2
+
+// stepper motor
+AccelStepper stepper(
+  AccelStepper::HALF4WIRE,
+  IN1, IN3, IN2, IN4
+);
+
+const long halfTurn = 1024;
+
+long positions[] = {
+  0,
+  halfTurn, 
+  0,
+  -halfTurn
+
+};
+
+int  targetIndex = 0;
 const int  LED1= 13; // red LED
 const int LED2= 8;// Green LED
 const int button= 7;// Red Cable
@@ -17,7 +40,7 @@ float distance;
 
 //millis 
 unsigned long previousSensorTime = 0;
-unsigned long sensorInterval = 500;
+unsigned long sensorInterval = 100;
 
 unsigned long previousBlinkTime = 0;
 unsigned long blinkInterval = 200;
@@ -46,11 +69,35 @@ void setup() {
   digitalWrite(buzzer, LOW);
   // the first status to node-red
   Serial.println("STATUS: UNARMED");
+
+  //stepper motor settings
+  stepper.setMaxSpeed(800); //steps per second
+  stepper.setAcceleration(500); //increase steps per second
+  stepper.moveTo(positions[targetIndex]);
 }
 
 void loop() {
 
-  checkSerialCommands();
+  checkSerialCommands();// threshold
+
+  stepper.run();
+  if(turnedOn == HIGH) {
+    stepper.run();
+
+    if (stepper.distanceToGo() == 0) {
+
+      targetIndex++;
+
+      if (targetIndex >= 4) {
+      targetIndex = 0;
+      }
+      stepper.moveTo(positions[targetIndex]);
+    }
+
+  } else {
+    stepper.moveTo(0);
+    stepper.run();
+  }
 
   //current time
   unsigned long currentTime = millis();
@@ -63,6 +110,8 @@ void loop() {
 
     if(turnedOn == LOW){
       
+      targetIndex = 0;
+      stepper.moveTo(positions[targetIndex]);
       // arm the alarm
       digitalWrite(LED1, HIGH);
       digitalWrite(LED2, LOW);
@@ -85,7 +134,7 @@ void loop() {
    previousButtonState = currentButtonState;
 
     // distance sensor
-    if(turnedOn == HIGH && alarmTriggered == LOW) {
+    if(turnedOn == HIGH) {
       
       if(currentTime - previousSensorTime >= sensorInterval){
         previousSensorTime = currentTime;
@@ -103,10 +152,15 @@ void loop() {
        Serial.print("DISTANCE: ");
        Serial.print(distance);
        Serial.println(" cm");
+        // calculates the angle
+       float angle = stepper.currentPosition() * 90.0 / halfTurn;
+
+       Serial.print("ANGLE: ");
+       Serial.println(angle);
 
       
 
-        if( distance < alarmDistance && distance > 0){
+        if( distance < alarmDistance && distance > 0 && alarmTriggered == LOW){
         alarmTriggered = HIGH;
         previousBlinkTime = currentTime;
         Serial.println("STATUS: TRIGGERED");
@@ -140,6 +194,7 @@ void loop() {
 
 }
 
+//threshold
 void checkSerialCommands() {
 
   if (Serial.available() > 0) {
