@@ -172,6 +172,24 @@
         "responsetimeout": 10000
     },
     {
+        "id": "3b696deab91de333",
+        "type": "ui_tab",
+        "name": "Tab 2",
+        "icon": "dashboard",
+        "order": 2
+    },
+    {
+        "id": "bc103a8eb764c961",
+        "type": "ui_group",
+        "name": "Group 1",
+        "tab": "3b696deab91de333",
+        "order": 1,
+        "disp": true,
+        "width": "18",
+        "collapse": false,
+        "className": ""
+    },
+    {
         "id": "1d650147669ba8a2",
         "type": "serial in",
         "z": "c1efca8760f84f02",
@@ -181,8 +199,9 @@
         "y": 120,
         "wires": [
             [
+                "0f7f4f6300188afd",
                 "ed2734c1e3d1add7",
-                "0f7f4f6300188afd"
+                "bddb1e4139b8e0df"
             ]
         ]
     },
@@ -190,7 +209,7 @@
         "id": "ed2734c1e3d1add7",
         "type": "function",
         "z": "c1efca8760f84f02",
-        "name": "function 1",
+        "name": "translator",
         "func": "let line = String(msg.payload).trim();\n\n//check alarm status\nif(line.startsWith(\"STATUS:\")){\n    let status = line.replace(\"STATUS:\", \"\").trim();\n\n    return{\n        payload:{\n            status: status,\n            lastEvent: \"Status updated: \" + status\n        }\n    };\n}\n\n//check distance\nif(line.startsWith(\"DISTANCE:\")) {\n    let distance = parseFloat(line.replace(\"DISTANCE:\", \"\").trim());\n\n    if(!isNaN(distance)) {\n        return{\n            payload: {\n                distance: distance\n            }\n        };\n    }\n}\n\nreturn null;",
         "outputs": 1,
         "timeout": 0,
@@ -198,11 +217,12 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 340,
-        "y": 140,
+        "x": 300,
+        "y": 240,
         "wires": [
             [
-                "3794c1cf0431f98c"
+                "3794c1cf0431f98c",
+                "290b7478fb1bb9dd"
             ]
         ]
     },
@@ -211,7 +231,7 @@
         "type": "debug",
         "z": "c1efca8760f84f02",
         "name": "debug 1",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
@@ -232,16 +252,17 @@
         "order": 0,
         "width": "13",
         "height": "17",
-        "format": "<div class=\"alarm-dashboard\">\n    <header class=\"dashboard-header\">\n        <div>\n            <h1>SECURITY SYSTEM</h1>\n            <p> ALARM MONITORING</p>\n        </div>\n        <div class=\"shield-icon\">\n            <svg xmlns=\"http://www.w3.org/2000/svg\"\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"rgba(255,255,255,0.85)\"\n                stroke-width=\"1.5\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\">\n\n            \n            \n                <path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\" />\n                \n                <path d=\"m9 12 2 2 4-4\"/>\n            </svg>\n        </div>\n    </header>\n    <section class=\"status-card\">\n        <p class=\"card-label\">SYSTEM STATUS</p>\n\n        <h2 id=\"alarm-status\">UNARMED</h2>\n\n        <p id=\"status-description\">\n            system is currently turned off.\n        </p>\n    </section>\n        <section class=\"info-card distance-card\">\n            <p class=\"card-label\">DISTANCE</p>\n            <div class=\"gauge-container\">\n                <div class=\"gauge\">\n                    <div class=\"gauge-inner\">\n                        <span id=\"distance\">--</span>\n                        <small>cm</small>\n                    </div>\n                </div>\n            </div>\n\n            <p class=\"sensor-label\">Ultrasonic sensor</p>\n            \n            <!-- ALARM DISTANCE CONTROL -->\n            \n            <div class=\"threshold-control\">\n            \n                <p class=\"card-label\">ALARM TRIGGER DISTANCE</p>\n            \n                <input\n                    type=\"range\"\n                    id=\"threshold-slider\"\n                    min=\"1\"\n                    max=\"100\"\n                    value=\"20\"\n                    oninput=\"document.getElementById('threshold-value').textContent = this.value\"\n                >\n            \n                <p>\n                    <span id=\"threshold-value\">20</span> cm\n                </p>\n            \n                <button id=\"set-threshold\">\n                    Set Distance\n                </button>\n            \n            </div>\n            \n            </section>\n            \n        </section>\n\n    </div>\n\n    \n</div>\n\n<style>\n    .alarm-dashboard {\n        background: \n        radial-gradient(circle at center,\n        rgba(0,110,255,.25)0%,\n        rgba(0,50,100,.15) 35%,\n        #020b15 80%);\n        max-width: 1400px;\n        margin: auto;\n\n        color:#CCD0CF;\n        padding: 30px;\n        font-family: Arial, sans-serif;\n        min-height: 100vh;\n    }\n\n    .dashboard-header {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n\n        margin-bottom: 35px;\n        padding: 35px;\n\n        background: rgba(255,255,255,0.05);\n        border: 1px solid rgba(255,255,255,0.08);\n\n        backdrop-filter: blur(20px);\n\n        border-radius: 28px;\n    }\n\n    .dashboard-header h1 {\n        font-size: 56px;\n        margin: 0;\n        font-weight: 700;\n        color: #fff;\n        letter-spacing: 2px;\n    }\n\n    .dashboard-header p {\n        color: rgba(255,255,255,0.5);\n        font-size: 20px;\n        letter-spacing: 4px;\n        margin-top: 10px;\n    }\n\n    .shield-icon {\n        opacity: 0.9;\n        padding-right: 20px;\n    }\n\n    .shield-icon svg{\n      width: 100px;\n      height: 100px;\n    }\n\n    .status-card {\n        background: rgba(255,255,255,0.06);\n        border: 1px solid rgba(255,255,255,0.08);\n        backdrop-filter: blur(20px);\n        padding: 40px;\n        border-radius: 28px;\n        margin-bottom: 30px;\n        box-shadow: 0 10px 40px rgba(0,0,0,0.3);\n    }\n\n    .card-label {\n        color: rgba(255,255,255,0.55);\n        font-size: 24px;\n        font-weight: 600;\n        letter-spacing: 3px;\n        margin-bottom: 10px;\n    }\n\n    .status-card h2 {\n        color: white;\n        font-size: 72px;\n        font-weight: 700;\n        margin: 10px 0;\n    }\n    \n    .distance-card {\n        background: rgba(255,255,255,0.06);\n        border: 1px solid rgba(255,255,255,0.08);\n\n        backdrop-filter: blur(20px);\n        padding: 30px;\n        border-radius: 28px;\n        text-align: center;\n        box-shadow: 0 10px 40px rgba(0,0,0,0.3);\n    }\n\n    .gauge-container {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        \n        padding: 20px;\n    }\n\n    .gauge {\n        width: 220px;\n        height: 220px;\n        \n        border-radius: 50%;\n        \n        background: conic-gradient(\n        #0077ff 0deg,\n        rgba(255,255,255,0.1) 0deg\n        );\n        \n        display: flex;\n        justify-content: center;\n        align-items: center;\n        \n        box-shadow: 0 0 25px rgba(0,150,255,0.3);\n        \n        transition: background 0.3s ease;\n    }\n\n    .gauge-inner {\n        width: 180px;\n        height: 180px;\n        \n        border-radius: 50%;\n        \n        background: #071525;\n        \n        display: flex;\n        flex-direction: column;\n        justify-content: center;\n        align-items: center;\n    }\n\n    .gauge-inner #distance {\n        font-size: 52px;\n        font-weight: bold;\n        color: white;\n    }\n\n    .gauge-inner small{\n        font-size: 18px;\n        color: rgba(255,255,255,0.6);\n        margin-top: 5px;\n    }\n\n    .sensor-label {\n    color: rgba(255,255,255,0.6);\n    font-size: 18px;\n    }\n\n   \n\n    .alarm-dashboard h1,\n    .alarm-dashboard h2,\n    .alarm-dashboard h3,\n    .alarm-dashboard p,\n    .alarm-dashboard span,\n    .alarm-dashboard small {\n        background: transparent !important;\n        background-color: transparent !important;\n        box-shadow: none !important;\n        border: none !important;\n    }\n\n\n    \n    @media (max-width: 600px) {\n    \n    .alarm-dashboard {\n    padding: 15px;\n    }\n    \n    .dashboard-header {\n    padding: 20px;\n    }\n    \n    .dashboard-header h1 {\n    font-size: 28px;\n    }\n    \n    .dashboard-header p {\n    font-size: 12px;\n    letter-spacing: 2px;\n    }\n    \n    .shield-icon {\n    padding-right: 0;\n    }\n    \n    .shield-icon svg {\n    width: 55px;\n    height: 55px;\n    }\n    \n    .status-card {\n    padding: 25px;\n    }\n    \n    .status-card h2 {\n    font-size: 42px;\n    }\n    \n    #status-description {\n    font-size: 18px;\n    }\n    \n    .card-label {\n    font-size: 18px;\n    }\n    }\n\n\n    .threshold-control {\n    margin-top: 30px;\n    padding: 25px;\n    border-radius: 20px;\n    background: rgba(255,255,255,0.05);\n    text-align: center;\n    }\n    \n    .threshold-control input {\n    width: 80%;\n    accent-color: #00bfff;\n    }\n    \n    .threshold-control button {\n    background: #0077ff;\n    color: white;\n    border: none;\n    border-radius: 12px;\n    padding: 12px 25px;\n    font-size: 16px;\n    cursor: pointer;\n    }\n    \n    .threshold-control button:hover {\n    background: #0099ff;\n    }\n\n    </style>\n\n    <script>\n    (function(scope) {\n        scope.$watch('msg', function(msg) {\n            if(!msg || !msg.payload) return;\n\n            //update alarm status\n            if(msg.payload.status) {\n                let status = msg.payload.status;\n\n                document.getElementById(\"alarm-status\").textContent = status;\n\n                let description = document.getElementById(\"status-description\");\n               \n\n                if(status === \"UNARMED\") {\n                    description.textContent = \n                    \"System is currently turned off.\";\n\n                }\n\n                else if( status === \"ARMED\"){\n                    description.textContent = \n                    \"System is armed and monitoring\";\n\n                }\n\n                else if(status === \"TRIGGERED\") {\n                    description.textContent = \n                    \"Movement detected! Alarm triggered\";\n\n                }\n\n\n               \n            }\n\n            //update distance gauge\n            if(msg.payload.distance !== undefined) {\n                \n                let distance = Number(msg.payload.distance);\n                if(!Number.isFinite(distance)) return;\n\n                document.getElementById(\"distance\").textContent =\n                distance.toFixed(1);\n\n\n                let percentage = \n                Math.min(Math.max(distance, 0),300);\n\n                let degrees = (percentage / 300) * 360;\n\n                document.querySelector(\".gauge\").style.background = \n                `conic-gradient(\n                    #0077ff 0deg,\n                    #00bfff ${degrees}deg,\n                    rgba(255,255,255,0.1) ${degrees}deg\n                )`;\n            }\n        });\n        // send alarm distance to node red\n        // SEND ALARM DISTANCE TO NODE-RED\n        \n        document.getElementById(\"set-threshold\")\n        .addEventListener(\"click\", function() {\n        \n        let threshold =\n        Number(document.getElementById(\"threshold-slider\").value);\n        \n        scope.send({\n        payload: {\n        threshold: threshold\n        }\n        });\n        \n        });\n    })(scope);\n    </script>\n        ",
+        "format": "<div class=\"alarm-dashboard\">\n\n    <header class=\"dashboard-header\">\n        <div>\n            <h1>SECURITY SYSTEM</h1>\n            <p>ALARM MONITORING</p>\n        </div>\n\n        <div class=\"shield-icon\">\n            <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"rgba(255,255,255,0.85)\" stroke-width=\"1.5\"\n                stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                <path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\" />\n                <path d=\"m9 12 2 2 4-4\" />\n            </svg>\n        </div>\n    </header>\n\n    <!--Status  -->\n    <section class=\"status-card\">\n\n        <p class=\"card-label\">SYSTEM STATUS</p>\n\n        <h2 id=\"alarm-status\">UNARMED</h2>\n\n        <p id=\"status-description\">\n            System is currently turned off.\n        </p>\n\n    </section>\n\n    <!-- Distance -->\n    <section class=\"distance-card\">\n\n        <p class=\"card-label\">DISTANCE</p>\n\n        <div class=\"gauge-container\">\n            <div class=\"gauge\">\n                <div class=\"gauge-inner\">\n                    <span id=\"distance\">--</span>\n                    <small>cm</small>\n                </div>\n            </div>\n        </div>\n\n        <p class=\"sensor-label\">Ultrasonic sensor</p>\n\n        <!-- threshold -->\n        <div class=\"threshold-control\">\n\n            <p class=\"card-label\">ALARM TRIGGER DISTANCE</p>\n\n            <input\n                type=\"range\"\n                id=\"threshold-slider\"\n                min=\"1\"\n                max=\"100\"\n                value=\"20\"\n            >\n\n            <p>\n                <span id=\"threshold-value\">20</span> cm\n            </p>\n\n            <button type=\"button\" id=\"set-threshold\">\n                Set Distance\n            </button>\n\n        </div>\n\n    </section>\n\n    <!-- RADAR -->\n    <section class=\"radar-card\">\n\n        <p class=\"card-label\">ULTRASONIC RADAR</p>\n\n        <svg class=\"radar-svg\" viewBox=\"0 0 400 240\">\n\n            <!-- background -->\n            <path d=\"M25 205 A175 175 0 0 1 375 205 Z\" fill=\"rgba(0,119,255,0.04)\" />\n\n            <!-- rings-->\n            <path class=\"radar-grid\" d=\"M25 205 A175 175 0 0 1 375 205\" />\n\n            <path class=\"radar-grid\" d=\"M68.75 205 A131.25 131.25 0 0 1 331.25 205\" />\n\n            <path class=\"radar-grid\" d=\"M112.5 205 A87.5 87.5 0 0 1 287.5 205\" />\n\n            <path class=\"radar-grid\" d=\"M156.25 205 A43.75 43.75 0 0 1 243.75 205\" />\n\n            <!-- line -->\n            <line class=\"radar-grid\" x1=\"200\" y1=\"205\" x2=\"200\" y2=\"30\" />\n\n            <!-- baseline -->\n            <line class=\"radar-grid\" x1=\"25\" y1=\"205\" x2=\"375\" y2=\"205\" />\n\n            <!-- Scanning line -->\n            <line id=\"radar-sweep\" x1=\"200\" y1=\"205\" x2=\"200\" y2=\"30\" />\n\n            <!-- Detected objects -->\n            <g id=\"radar-objects\"></g>\n\n            <!-- Center point -->\n            <circle cx=\"200\" cy=\"205\" r=\"5\" fill=\"#00bfff\" />\n\n            <!-- Angle labels -->\n            <text x=\"15\" y=\"228\" class=\"radar-text\">-90°</text>\n            <text x=\"190\" y=\"20\" class=\"radar-text\">0°</text>\n            <text x=\"350\" y=\"228\" class=\"radar-text\">+90°</text>\n\n        </svg>\n\n        <!-- information -->\n        <div class=\"radar-info\">\n\n            <div>\n                <div class=\"radar-value\" id=\"radar-angle\">0°</div>\n                <div class=\"radar-label\">ANGLE</div>\n            </div>\n\n            <div>\n                <div class=\"radar-value\" id=\"radar-distance\">-- cm</div>\n                <div class=\"radar-label\">DISTANCE</div>\n            </div>\n\n        </div>\n\n    </section>\n\n</div>\n\n\n<style>\n    \n\n    .alarm-dashboard {\n        background: radial-gradient(circle at center,\n                rgba(0, 110, 255, 0.25) 0%,\n                rgba(0, 50, 100, 0.15) 35%,\n                #020b15 80%);\n\n        color: #CCD0CF;\n        font-family: Arial, sans-serif;\n\n        padding: 30px;\n        max-width: 1400px;\n        margin: auto;\n\n        min-height: 100vh;\n        box-sizing: border-box;\n    }\n\n\n    .dashboard-header {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n\n        margin-bottom: 30px;\n        padding: 35px;\n\n        background: rgba(255, 255, 255, 0.05);\n        border: 1px solid rgba(255, 255, 255, 0.08);\n\n        backdrop-filter: blur(20px);\n        border-radius: 28px;\n    }\n\n    .dashboard-header h1 {\n        font-size: 48px;\n        font-weight: 700;\n        color: white;\n        letter-spacing: 2px;\n        margin: 0;\n    }\n\n    .dashboard-header p {\n        color: rgba(255, 255, 255, 0.5);\n        font-size: 18px;\n        letter-spacing: 4px;\n        margin-top: 10px;\n    }\n\n    .shield-icon svg {\n        width: 90px;\n        height: 90px;\n    }\n\n\n    .status-card {\n        background: rgba(255, 255, 255, 0.06);\n        border: 1px solid rgba(255, 255, 255, 0.08);\n\n        backdrop-filter: blur(20px);\n\n        padding: 35px;\n        border-radius: 28px;\n        margin-bottom: 30px;\n\n        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    }\n\n    .card-label {\n        color: rgba(255, 255, 255, 0.55);\n        font-size: 22px;\n        font-weight: 600;\n        letter-spacing: 3px;\n        margin-bottom: 15px;\n    }\n\n    .status-card h2 {\n        color: white;\n        font-size: 60px;\n        font-weight: 700;\n        margin: 10px 0;\n    }\n\n    #status-description {\n        color: rgba(255, 255, 255, 0.65);\n    }\n\n\n    .distance-card {\n        background: rgba(255, 255, 255, 0.06);\n        border: 1px solid rgba(255, 255, 255, 0.08);\n\n        backdrop-filter: blur(20px);\n\n        padding: 30px;\n        border-radius: 28px;\n        text-align: center;\n\n        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    }\n\n\n    .gauge-container {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        padding: 20px;\n    }\n\n    .gauge {\n        width: 220px;\n        height: 220px;\n\n        border-radius: 50%;\n\n        background: conic-gradient(#0077ff 0deg,\n                rgba(255, 255, 255, 0.1) 0deg);\n\n        display: flex;\n        justify-content: center;\n        align-items: center;\n\n        box-shadow: 0 0 25px rgba(0, 150, 255, 0.3);\n\n        transition: background 0.3s ease;\n    }\n\n    .gauge-inner {\n        width: 180px;\n        height: 180px;\n\n        border-radius: 50%;\n        background: #071525;\n\n        display: flex;\n        flex-direction: column;\n        justify-content: center;\n        align-items: center;\n    }\n\n    #distance {\n        font-size: 52px;\n        font-weight: bold;\n        color: white;\n    }\n\n    .gauge-inner small {\n        font-size: 18px;\n        color: rgba(255, 255, 255, 0.6);\n        margin-top: 5px;\n    }\n\n    .sensor-label {\n        color: rgba(255, 255, 255, 0.6);\n        font-size: 18px;\n    }\n\n\n    .threshold-control {\n        margin-top: 30px;\n        padding: 25px;\n\n        border-radius: 20px;\n        background: rgba(255, 255, 255, 0.05);\n\n        text-align: center;\n    }\n\n    .threshold-control input {\n        width: 80%;\n        accent-color: #00bfff;\n    }\n\n    .threshold-control button {\n        background: #0077ff;\n        color: white;\n\n        border: none;\n        border-radius: 12px;\n\n        padding: 12px 25px;\n        font-size: 16px;\n\n        cursor: pointer;\n    }\n\n    .threshold-control button:hover {\n        background: #0099ff;\n    }\n\n    .radar-card {\n        background: rgba(255, 255, 255, 0.06);\n        border: 1px solid rgba(255, 255, 255, 0.08);\n\n        backdrop-filter: blur(20px);\n\n        padding: 30px;\n        border-radius: 28px;\n\n        margin-top: 30px;\n        text-align: center;\n\n        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    }\n\n\n    .radar-svg {\n        width: 100%;\n        max-width: 440px;\n        height: auto;\n        display: block;\n        margin: auto;\n    }\n\n    .radar-grid {\n        fill: none;\n        stroke: rgba(0, 191, 255, 0.3);\n        stroke-width: 1.5;\n    }\n\n    #radar-sweep {\n        stroke: #00bfff;\n        stroke-width: 3;\n\n        filter: drop-shadow(0 0 6px rgba(0, 191, 255, 0.8));\n    }\n\n    .radar-text {\n        fill: #8caec8;\n        font-size: 12px;\n    }\n\n    .radar-info {\n        display: flex;\n        justify-content: space-around;\n        gap: 15px;\n\n        margin-top: 15px;\n    }\n\n    .radar-value {\n        font-size: 22px;\n        font-weight: bold;\n        color: #00bfff;\n    }\n\n    .radar-label {\n        font-size: 12px;\n        color: #a6bcd0;\n        margin-top: 5px;\n    }\n\n\n    .alarm-dashboard h1,\n    .alarm-dashboard h2,\n    .alarm-dashboard h3,\n    .alarm-dashboard p,\n    .alarm-dashboard span,\n    .alarm-dashboard small {\n        background: transparent !important;\n        background-color: transparent !important;\n        box-shadow: none !important;\n        border: none !important;\n    }\n\n\n    @media (max-width: 600px) {\n\n        .alarm-dashboard {\n            padding: 15px;\n        }\n\n        .dashboard-header {\n            padding: 20px;\n        }\n\n        .dashboard-header h1 {\n            font-size: 28px;\n        }\n\n        .dashboard-header p {\n            font-size: 12px;\n            letter-spacing: 2px;\n        }\n\n        .shield-icon svg {\n            width: 50px;\n            height: 50px;\n        }\n\n        .status-card {\n            padding: 25px;\n        }\n\n        .status-card h2 {\n            font-size: 42px;\n        }\n\n        .card-label {\n            font-size: 18px;\n        }\n\n        .radar-card {\n            padding: 15px;\n        }\n    }\n</style>\n\n\n<script>\n    (function(scope) {\n\n    const root = document.querySelector(\".alarm-dashboard\");\n    // Dashboard elements\n    const statusDisplay = root.querySelector(\"#alarm-status\");\n    const statusDescription = root.querySelector(\"#status-description\");\n\n    const distanceDisplay = root.querySelector(\"#distance\");\n    const gauge = root.querySelector(\".gauge\");\n\n    const thresholdSlider = root.querySelector(\"#threshold-slider\");\n    const thresholdValue = root.querySelector(\"#threshold-value\");\n    const thresholdButton = root.querySelector(\"#set-threshold\");\n\n    // radar elements\n    const radarSweep = root.querySelector(\"#radar-sweep\");\n    const radarObjects = root.querySelector(\"#radar-objects\");\n\n    const radarAngle = root.querySelector(\"#radar-angle\");\n    const radarDistance = root.querySelector(\"#radar-distance\");\n\n    // radar settings\n    const centerX = 200;\n    const centerY = 205;\n    const radius = 175;\n\n    const maxDistance = 100;\n\n    let alarmThreshold = 20;\n    let radarPoints = [];\n\n    thresholdSlider.addEventListener(\"input\", function() {\n\n        thresholdValue.textContent = thresholdSlider.value;\n\n    });\n\n    thresholdButton.addEventListener(\"click\", function() {\n\n        const threshold = Number(thresholdSlider.value);\n\n        alarmThreshold = threshold;\n\n        scope.send({\n            payload: {\n                threshold: threshold\n            }\n        });\n\n        drawRadarPoints();\n\n    });\n\n\n    scope.$watch(\"msg\", function(msg) {\n\n        if (!msg || !msg.payload) return;\n\n        const data = msg.payload;\n\n        if (data.status !== undefined) {\n\n            const status = data.status;\n\n            statusDisplay.textContent = status;\n\n            if (status === \"UNARMED\") {\n\n                statusDescription.textContent =\n                    \"System is currently turned off.\";\n\n                radarPoints = [];\n                drawRadarPoints();\n\n            } else if (status === \"ARMED\") {\n\n                statusDescription.textContent =\n                    \"System is armed and monitoring.\";\n\n            } else if (status === \"TRIGGERED\") {\n\n                statusDescription.textContent =\n                    \"Movement detected! Alarm triggered.\";\n\n            }\n        }\n\n\n        if (data.distance !== undefined) {\n\n            const distance = Number(data.distance);\n\n            if (Number.isFinite(distance)) {\n\n                distanceDisplay.textContent =\n                    distance.toFixed(1);\n\n                const percentage =\n                    Math.min(Math.max(distance, 0), 300);\n\n                const degrees =\n                    (percentage / 300) * 360;\n\n                gauge.style.background =\n                    `conic-gradient(\n                        #0077ff 0deg,\n                        #00bfff ${degrees}deg,\n                        rgba(255,255,255,0.1) ${degrees}deg\n                    )`;\n            }\n        }\n\n\n        if (data.threshold !== undefined) {\n\n            const threshold = Number(data.threshold);\n\n            if (\n                Number.isFinite(threshold) &&\n                threshold >= 1 &&\n                threshold <= 100\n            ) {\n\n                alarmThreshold = threshold;\n\n                thresholdSlider.value = threshold;\n                thresholdValue.textContent = threshold;\n\n                drawRadarPoints();\n            }\n        }\n\n\n        if (\n            data.angle !== undefined &&\n            data.distance !== undefined\n        ) {\n\n            const angle = Number(data.angle);\n            const distance = Number(data.distance);\n\n            if (\n                Number.isFinite(angle) &&\n                Number.isFinite(distance)\n            ) {\n\n                updateRadar(angle, distance);\n            }\n        }\n\n    });\n\n\n    function updateRadar(angle, distance) {\n\n        if (angle < -90 || angle > 90) return;\n\n        const radians = angle * Math.PI / 180;\n\n        const x =\n            centerX + radius * Math.sin(radians);\n\n        const y =\n            centerY - radius * Math.cos(radians);\n\n        radarSweep.setAttribute(\"x2\", x);\n        radarSweep.setAttribute(\"y2\", y);\n\n        radarAngle.textContent =\n            angle.toFixed(0) + \"°\";\n\n        radarDistance.textContent =\n            distance.toFixed(1) + \" cm\";\n\n\n        radarPoints = radarPoints.filter(function(point) {\n\n            return Math.abs(point.angle - angle) > 5;\n\n        });\n\n\n        if (distance > 0 && distance <= maxDistance) {\n\n            radarPoints.push({\n                angle: angle,\n                distance: distance\n            });\n        }\n\n        drawRadarPoints();\n    }\n\n\n    function drawRadarPoints() {\n\n        radarObjects.innerHTML = \"\";\n\n        radarPoints.forEach(function(point) {\n\n            const radians =\n                point.angle * Math.PI / 180;\n\n            const r =\n                (point.distance / maxDistance) * radius;\n\n            const x =\n                centerX + r * Math.sin(radians);\n\n            const y =\n                centerY - r * Math.cos(radians);\n\n            const dot = document.createElementNS(\n                \"http://www.w3.org/2000/svg\",\n                \"circle\"\n            );\n\n            dot.setAttribute(\"cx\", x);\n            dot.setAttribute(\"cy\", y);\n\n            const triggered =\n                point.distance < alarmThreshold;\n\n            dot.setAttribute(\n                \"r\",\n                triggered ? 6 : 4\n            );\n\n            dot.setAttribute(\n                \"fill\",\n                triggered ? \"#ff4545\" : \"#00ff99\"\n            );\n\n            radarObjects.appendChild(dot);\n\n        });\n    }\n\n})(scope);\n</script>",
         "storeOutMessages": true,
         "fwdInMessages": true,
         "resendOnRefresh": true,
         "templateScope": "local",
         "className": "",
-        "x": 410,
-        "y": 320,
+        "x": 510,
+        "y": 300,
         "wires": [
             [
+                "cc77bac14050b351",
                 "810a4e72efe903cb"
             ]
         ]
@@ -251,19 +272,22 @@
         "type": "function",
         "z": "c1efca8760f84f02",
         "name": "Alarm Distance",
-        "func": "if(!msg.payload || msg.payload.threshold === undefined) {\n    return null;\n}\n\nlet threshold = Number(msg.payload.threshold);\n\nif(!Number.isFinite(threshold) ||\nthreshold < 1 ||\nthreshold > 100) {\n    return null;\n}\n\nmsg.payload = \"THRESHOLD:\" + threshold + \"\\n\";\n\nreturn msg;",
-        "outputs": 1,
+        "func": "if (!msg.payload || msg.payload.threshold === undefined) {\n    return null;\n}\n\nlet threshold = Number(msg.payload.threshold);\n\nif (!Number.isFinite(threshold) ||\n    threshold < 1 ||\n    threshold > 100) {\n    return null;\n}\n\n// Send the numerical threshold to Alarm History\nlet historyMessage = {\n    payload: {\n        threshold: threshold\n    }\n};\n\n// Keep the original Arduino command\nmsg.payload = \"THRESHOLD:\" + threshold + \"\\n\";\n\nreturn [msg, historyMessage];",
+        "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 620,
-        "y": 340,
+        "x": 540,
+        "y": 480,
         "wires": [
             [
-                "f80f7fb8d5812e1c",
-                "b1521cc499e2f106"
+                "f80f7fb8d5812e1c"
+            ],
+            [
+                "290b7478fb1bb9dd",
+                "5421a095636a846c"
             ]
         ]
     },
@@ -273,15 +297,112 @@
         "z": "c1efca8760f84f02",
         "name": "output",
         "serial": "50f077b814af5816",
-        "x": 810,
-        "y": 340,
+        "x": 770,
+        "y": 480,
         "wires": []
     },
     {
-        "id": "b1521cc499e2f106",
+        "id": "bddb1e4139b8e0df",
+        "type": "function",
+        "z": "c1efca8760f84f02",
+        "name": "Radar data",
+        "func": "let line = String(msg.payload).trim();\n\nif (line.startsWith(\"DISTANCE:\")) {\n\n    let distance = parseFloat(line.substring(9));\n\n    if (Number.isFinite(distance)) {\n        context.set(\"radarDistance\", distance);\n    }\n\n    return null;\n}\n\nif (line.startsWith(\"ANGLE:\")) {\n\n    let angle = parseFloat(line.substring(6));\n    let distance = context.get(\"radarDistance\");\n\n    if (\n        !Number.isFinite(angle) ||\n        !Number.isFinite(distance)\n    ) {\n        return null;\n    }\n\n    context.set(\"radarDistance\", null);\n\n    msg.payload = {\n        angle: angle,\n        distance: distance\n    };\n\n    return msg;\n}\n\nreturn null;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 230,
+        "y": 380,
+        "wires": [
+            [
+                "3794c1cf0431f98c",
+                "290b7478fb1bb9dd"
+            ]
+        ]
+    },
+    {
+        "id": "cc77bac14050b351",
+        "type": "debug",
+        "z": "c1efca8760f84f02",
+        "name": "debug 5",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 740,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "e6561ea6a805222b",
+        "type": "ui_template",
+        "z": "c1efca8760f84f02",
+        "group": "bc103a8eb764c961",
+        "name": "History Dashboard",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "format": "<div class=\"alarm-history\">\n\n    <!-- HEADER -->\n    <header class=\"history-header\">\n        <div>\n            <h1>SECURITY HISTORY</h1>\n            <p>PREVIOUS ALARM EVENTS</p>\n        </div>\n\n        <div class=\"shield-icon\">\n            <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"rgba(255,255,255,0.85)\" stroke-width=\"1.5\"\n                stroke-linecap=\"round\" stroke-linejoin=\"round\">\n                <path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\" />\n                <path d=\"m9 12 2 2 4-4\" />\n            </svg>\n        </div>\n    </header>\n\n    <!-- HISTORY -->\n    <section class=\"history-card\">\n\n        <p class=\"card-label\">ALARM EVENT LOG</p>\n\n        <h2>PREVIOUSLY TRIGGERED ALARMS</h2>\n\n        <p class=\"history-description\">\n            Overview of previously recorded security events.\n        </p>\n\n        <div class=\"table-container\">\n            <table>\n                <thead>\n                    <tr>\n                        <th>EVENT</th>\n                        <th>DATE & TIME</th>\n                        <th>THRESHOLD</th>\n                        <th>DISTANCE</th>\n                        <th>ANGLE</th>\n                    </tr>\n                </thead>\n\n                <tbody id=\"history-table-body\">\n                    <tr>\n                        <td colspan=\"5\" class=\"empty-message\">\n                            No events recorded yet.\n                        </td>\n                    </tr>\n                </tbody>\n            </table>\n        </div>\n\n    </section>\n\n</div>\n\n\n<style>\n    /* MAIN BACKGROUND */\n\n    .alarm-history {\n        background: radial-gradient(circle at center,\n                rgba(0, 110, 255, 0.25) 0%,\n                rgba(0, 50, 100, 0.15) 35%,\n                #020b15 80%);\n\n        color: #CCD0CF;\n        font-family: Arial, sans-serif;\n\n        padding: 30px;\n        max-width: 1400px;\n        margin: auto;\n\n        min-height: 100vh;\n        box-sizing: border-box;\n    }\n\n\n    /* HEADER */\n\n    .history-header {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n\n        margin-bottom: 30px;\n        padding: 35px;\n\n        background: rgba(255, 255, 255, 0.05);\n        border: 1px solid rgba(255, 255, 255, 0.08);\n\n        backdrop-filter: blur(20px);\n        border-radius: 28px;\n    }\n\n    .history-header h1 {\n        font-size: 48px;\n        font-weight: 700;\n        color: white;\n        letter-spacing: 2px;\n        margin: 0;\n    }\n\n    .history-header p {\n        color: rgba(255, 255, 255, 0.5);\n        font-size: 18px;\n        letter-spacing: 4px;\n        margin-top: 10px;\n    }\n\n    .shield-icon svg {\n        width: 90px;\n        height: 90px;\n    }\n\n\n    /* HISTORY CARD */\n\n    .history-card {\n        background: rgba(255, 255, 255, 0.06);\n        border: 1px solid rgba(255, 255, 255, 0.08);\n\n        backdrop-filter: blur(20px);\n\n        padding: 35px;\n        border-radius: 28px;\n\n        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    }\n\n    .card-label {\n        color: rgba(255, 255, 255, 0.55);\n        font-size: 22px;\n        font-weight: 600;\n        letter-spacing: 3px;\n        margin-bottom: 15px;\n    }\n\n    .history-card h2 {\n        color: white;\n        font-size: 28px;\n        font-weight: 700;\n        margin: 10px 0;\n    }\n\n    .history-description {\n        color: rgba(255, 255, 255, 0.65);\n        margin-bottom: 25px;\n    }\n\n\n    /* TABLE */\n\n    .table-container {\n        width: 100%;\n        overflow-x: auto;\n    }\n\n    .alarm-history table {\n        width: 100%;\n        border-collapse: collapse;\n        margin-top: 20px;\n        min-width: 650px;\n    }\n\n    .alarm-history th {\n        color: #00bfff;\n        padding: 18px 15px;\n        text-align: left;\n\n        font-size: 13px;\n        letter-spacing: 2px;\n        font-weight: 600;\n\n        border-bottom: 1px solid rgba(0, 191, 255, 0.25);\n    }\n\n    .alarm-history td {\n        padding: 18px 15px;\n\n        color: #000000;\n        font-size: 14px;\n\n        border-top: 1px solid rgba(255, 255, 255, 0.08);\n    }\n\n    .alarm-history tbody tr {\n        transition: background 0.2s ease;\n    }\n\n    .alarm-history tbody tr:hover {\n        background: rgba(0, 119, 255, 0.08);\n    }\n\n    .alarm-history tbody td:first-child {\n        color: #ff6262;\n        font-weight: bold;\n    }\n\n    .empty-message {\n        text-align: center;\n        color: rgba(255, 255, 255, 0.5) !important;\n        padding: 35px !important;\n    }\n\n\n    /* REMOVE UNWANTED DASHBOARD STYLING */\n\n    .alarm-history h1,\n    .alarm-history h2,\n    .alarm-history h3,\n    .alarm-history p,\n    .alarm-history span,\n    .alarm-history small {\n        background: transparent !important;\n        background-color: transparent !important;\n        box-shadow: none !important;\n        border: none !important;\n    }\n\n\n    /* MOBILE */\n\n    @media (max-width: 600px) {\n\n        .alarm-history {\n            padding: 15px;\n        }\n\n        .history-header {\n            padding: 20px;\n        }\n\n        .history-header h1 {\n            font-size: 28px;\n        }\n\n        .history-header p {\n            font-size: 12px;\n            letter-spacing: 2px;\n        }\n\n        .shield-icon svg {\n            width: 50px;\n            height: 50px;\n        }\n\n        .history-card {\n            padding: 20px;\n        }\n\n        .card-label {\n            font-size: 18px;\n        }\n\n        .history-card h2 {\n            font-size: 21px;\n        }\n    }\n</style>\n\n\n<script>\n    (function(scope) {\n\n    scope.$watch('msg', function(msg) {\n\n        if (!msg || !msg.payload) {\n            return;\n        }\n\n        let event = msg.payload;\n\n        if (event.status !== \"TRIGGERED\") {\n            return;\n        }\n\n        let root = document.querySelector(\".alarm-history\");\n\n        if (!root) {\n            return;\n        }\n\n        let tableBody = root.querySelector(\"#history-table-body\");\n\n        if (!tableBody) {\n            return;\n        }\n\n        // Remove the empty message\n        if (tableBody.innerText.includes(\"No events recorded yet.\")) {\n            tableBody.innerHTML = \"\";\n        }\n\n        // Create a new table row\n        let row = document.createElement(\"tr\");\n\n        let values = [\n            \"TRIGGERED\",\n            event.timestamp,\n            event.threshold + \" cm\",\n            Number(event.distance).toFixed(2) + \" cm\",\n            event.angle + \"°\"\n        ];\n\n        values.forEach(function(value) {\n            let cell = document.createElement(\"td\");\n            cell.textContent = value;\n            row.appendChild(cell);\n        });\n\n        // Add newest event at the top\n        tableBody.insertBefore(row, tableBody.firstChild);\n\n    });\n\n})(scope);\n</script>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 870,
+        "y": 840,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "290b7478fb1bb9dd",
+        "type": "function",
+        "z": "c1efca8760f84f02",
+        "name": "History function",
+        "func": "let data = msg.payload;\n\nif (data === null || data === undefined) {\n    return null;\n}\n\n// Store threshold\nif (typeof data === \"object\" && data.threshold !== undefined) {\n    let threshold = Number(data.threshold);\n\n    if (Number.isFinite(threshold)) {\n        context.set(\"threshold\", threshold);\n    }\n\n    return null;\n}\n\n// Store radar angle and distance\nif (\n    typeof data === \"object\" &&\n    data.angle !== undefined &&\n    data.distance !== undefined\n) {\n    context.set(\"angle\", Number(data.angle));\n    context.set(\"distance\", Number(data.distance));\n\n    return null;\n}\n\n// Store distance from Translator\nif (typeof data === \"object\" && data.distance !== undefined) {\n    context.set(\"distance\", Number(data.distance));\n    return null;\n}\n\n// Check alarm status\nif (typeof data === \"object\" && data.status !== undefined) {\n\n    if (data.status !== \"TRIGGERED\") {\n        return null;\n    }\n\n    let threshold = context.get(\"threshold\");\n    let distance = context.get(\"distance\");\n    let angle = context.get(\"angle\");\n\n    node.warn({\n    threshold: threshold,\n    distance: distance,\n    angle: angle\n});\n\n    if (\n        !Number.isFinite(threshold) ||\n        !Number.isFinite(distance) ||\n        !Number.isFinite(angle)\n    ) {\n        node.warn(\"History event skipped: missing threshold, distance or angle.\");\n        return null;\n    }\n\n    let event = {\n        timestamp: new Date().toLocaleString(),\n        status: \"TRIGGERED\",\n        threshold: threshold,\n        distance: distance,\n        angle: angle\n    };\n\n    let history = context.get(\"history\") || [];\n\n    history.unshift(event);\n    history = history.slice(0, 50);\n\n    context.set(\"history\", history);\n\n    return [{ payload: event }, null];\n}\n\nreturn null;",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 900,
+        "wires": [
+            [
+                "e6561ea6a805222b",
+                "f203e01d0a1178e5"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "5421a095636a846c",
         "type": "debug",
         "z": "c1efca8760f84f02",
         "name": "debug 2",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 820,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "f203e01d0a1178e5",
+        "type": "debug",
+        "z": "c1efca8760f84f02",
+        "name": "debug 3",
         "active": true,
         "tosidebar": true,
         "console": false,
@@ -289,12 +410,12 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 720,
-        "y": 440,
+        "x": 800,
+        "y": 900,
         "wires": []
     },
     {
-        "id": "f8c559053dc476e4",
+        "id": "38fd49a3e2ef9c0a",
         "type": "global-config",
         "env": [],
         "modules": {

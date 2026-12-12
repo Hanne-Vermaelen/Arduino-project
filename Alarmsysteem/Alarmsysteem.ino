@@ -165,7 +165,7 @@ void loop() {
         previousBlinkTime = currentTime;
         Serial.println("STATUS: TRIGGERED");
         
-        Serial.print("CURRENT THRESHOLD: ");
+        Serial.print("THRESHOLD: ");
         Serial.print(alarmDistance);
         Serial.println(" cm");
         }
