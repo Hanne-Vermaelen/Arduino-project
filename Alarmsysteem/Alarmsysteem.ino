@@ -4,6 +4,7 @@ const int button= 7;// Red Cable
 const int buzzer = 6;// short yellow cable
 const int trigPin= 10;// TRIG connected to  10 white short cable
 const int echoPin= 11;// Echo connected to 11 blue cable
+float alarmDistance = 20.0;
 
 int currentButtonState = HIGH;
 int previousButtonState = HIGH;
@@ -33,7 +34,7 @@ void setup() {
   pinMode(LED2, OUTPUT);
   pinMode(button, INPUT_PULLUP);
   //distance sensor
-  Serial.begin(9600);
+  Serial.begin(115200);
   Serial.println("ARDUINO CONNECTED");
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
@@ -48,7 +49,7 @@ void setup() {
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
+  checkSerialCommands();
 
   //current time
   unsigned long currentTime = millis();
@@ -104,7 +105,7 @@ void loop() {
 
       
 
-        if( distance < 20 && distance>0){
+        if( distance < alarmDistance && distance > 0){
         alarmTriggered = HIGH;
         previousBlinkTime = currentTime;
         Serial.println("STATUS: TRIGGERED");
@@ -132,6 +133,27 @@ void loop() {
          }
         }
 
+}
+
+void checkSerialCommands() {
+
+  if (Serial.available() > 0) {
+
+    String command = Serial.readStringUntil('\n');
+    command.trim();
+    if (command.startsWith("THRESHHOLD:")) {
+
+      float newDistance =
+        command.substring(10).toFloat();
+      
+      if(newDistance >= 1 && newDistance <= 100) {
+        alarmDistance = newDistance;
+
+        Serial.print("THRESHOLD: ");
+        Serial.println(alarmDistance);
+      }
+    }
+  }
 }
 
 
