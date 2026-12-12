@@ -49,6 +49,7 @@ void setup() {
 }
 
 void loop() {
+
   checkSerialCommands();
 
   //current time
@@ -109,6 +110,10 @@ void loop() {
         alarmTriggered = HIGH;
         previousBlinkTime = currentTime;
         Serial.println("STATUS: TRIGGERED");
+        
+        Serial.print("CURRENT THRESHOLD: ");
+        Serial.print(alarmDistance);
+        Serial.println(" cm");
         }
       }
     }  
@@ -141,7 +146,7 @@ void checkSerialCommands() {
 
     String command = Serial.readStringUntil('\n');
     command.trim();
-    if (command.startsWith("THRESHHOLD:")) {
+    if (command.startsWith("THRESHOLD:")) {
 
       float newDistance =
         command.substring(10).toFloat();
