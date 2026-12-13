@@ -12,7 +12,7 @@ AccelStepper stepper(
 
 const long halfTurn = 1024;
 
-long positions[] = {
+ const long positions[] = {
   0,
   halfTurn, 
   0,
@@ -31,14 +31,15 @@ float alarmDistance = 20.0;
 
 int currentButtonState = HIGH;
 int previousButtonState = HIGH;
-
-bool turnedOn = LOW;
+//Alarm states
+bool AlarmturnedOn = LOW;
 bool alarmTriggered = LOW;
 
 long duration;
 float distance;
 
 //millis 
+unsigned long currentTime = 0;
 unsigned long previousSensorTime = 0;
 unsigned long sensorInterval = 100;
 
@@ -77,11 +78,15 @@ void setup() {
 }
 
 void loop() {
+  //current time
+  currentTime = millis();
 
-  checkSerialCommands();// threshold
+  Dashb_command_recv();// set threshold
 
+  // Stepper driving ==============================================================
   stepper.run();
-  if(turnedOn == HIGH) {
+
+  if(AlarmturnedOn == HIGH) {
     stepper.run();
 
     if (stepper.distanceToGo() == 0) {
@@ -98,24 +103,24 @@ void loop() {
     stepper.moveTo(0);
     stepper.run();
   }
+  // End Stepper Driving ==========================================================
 
-  //current time
-  unsigned long currentTime = millis();
-  // button
+  
+  // button =======================================================================
   currentButtonState = digitalRead(button);
-  if (currentButtonState == HIGH &&  previousButtonState == LOW && 
+  if (currentButtonState == HIGH && previousButtonState == LOW && 
     currentTime - previousButtonTime >= buttonInterval){
 
      previousButtonTime = currentTime;
 
-    if(turnedOn == LOW){
-      
+    if(AlarmturnedOn == LOW){ 
+      // arm alarm
       targetIndex = 0;
       stepper.moveTo(positions[targetIndex]);
       // arm the alarm
       digitalWrite(LED1, HIGH);
       digitalWrite(LED2, LOW);
-      turnedOn = HIGH;
+      AlarmturnedOn = HIGH;
 
       Serial.println("STATUS: ARMED");
     }
@@ -124,7 +129,7 @@ void loop() {
       digitalWrite(LED1, LOW);
       digitalWrite(LED2, HIGH);
 
-      turnedOn = LOW;
+      AlarmturnedOn = LOW;
       alarmTriggered = LOW;
       ledState = LOW;
       noTone(buzzer);
@@ -133,21 +138,15 @@ void loop() {
   }
    previousButtonState = currentButtonState;
 
-    // distance sensor
-    if(turnedOn == HIGH) {
+   // ENd button =======================================================================
+
+    // distance sensor =================================================================
+    if(AlarmturnedOn == HIGH) {
       
       if(currentTime - previousSensorTime >= sensorInterval){
         previousSensorTime = currentTime;
 
-        digitalWrite(trigPin, LOW);
-        delayMicroseconds(2);
-
-        digitalWrite(trigPin, HIGH);
-        delayMicroseconds(10);
-        digitalWrite(trigPin, LOW);
-
-        duration = pulseIn(echoPin, HIGH, 30000);
-        distance = (duration* 0.0343)/2;
+       MeasureDistance();
 
        Serial.print("DISTANCE: ");
        Serial.print(distance);
@@ -171,10 +170,10 @@ void loop() {
         }
       }
     }  
-    
+    // End Distance Sensor =====================================================================
       
-        // alarm
-      if( alarmTriggered == HIGH && turnedOn == HIGH){
+    // alarm outputs ===========================================================================
+      if( alarmTriggered == HIGH && AlarmturnedOn == HIGH){
         if(currentTime - previousBlinkTime >= blinkInterval){
           previousBlinkTime = currentTime;
 
@@ -191,11 +190,11 @@ void loop() {
           }
          }
         }
-
+    // End alarm outputs ===========================================================================
 }
 
 //threshold
-void checkSerialCommands() {
+void Dashb_command_recv() {
 
   if (Serial.available() > 0) {
 
@@ -215,5 +214,20 @@ void checkSerialCommands() {
     }
   }
 }
+void MeasureDistance() {
+
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH);   // echopin low to high, count the time 
+
+  distance = (duration* 0.0343)/2;
+
+}
+
 
 
