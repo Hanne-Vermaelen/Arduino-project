@@ -18,7 +18,7 @@
     {
         "id": "64ae6ef68ed9242e",
         "type": "ui_tab",
-        "name": "Page1",
+        "name": "Dashboard",
         "icon": "dashboard",
         "disabled": false,
         "hidden": false
@@ -123,7 +123,7 @@
     {
         "id": "6fcc469a204ae713",
         "type": "ui_group",
-        "name": "Group1OnPage1",
+        "name": "Alarmsystem",
         "tab": "64ae6ef68ed9242e",
         "order": 1,
         "disp": true,
@@ -174,14 +174,16 @@
     {
         "id": "3b696deab91de333",
         "type": "ui_tab",
-        "name": "Tab 2",
+        "name": "History",
         "icon": "dashboard",
-        "order": 2
+        "order": 2,
+        "disabled": false,
+        "hidden": false
     },
     {
         "id": "bc103a8eb764c961",
         "type": "ui_group",
-        "name": "Group 1",
+        "name": "Alarm log",
         "tab": "3b696deab91de333",
         "order": 1,
         "disp": true,
@@ -218,7 +220,7 @@
         "finalize": "",
         "libs": [],
         "x": 300,
-        "y": 240,
+        "y": 500,
         "wires": [
             [
                 "3794c1cf0431f98c",
@@ -239,8 +241,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 500,
-        "y": 80,
+        "x": 940,
+        "y": 100,
         "wires": []
     },
     {
@@ -258,8 +260,8 @@
         "resendOnRefresh": true,
         "templateScope": "local",
         "className": "",
-        "x": 510,
-        "y": 300,
+        "x": 590,
+        "y": 500,
         "wires": [
             [
                 "cc77bac14050b351",
@@ -279,8 +281,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 540,
-        "y": 480,
+        "x": 860,
+        "y": 500,
         "wires": [
             [
                 "f80f7fb8d5812e1c"
@@ -297,7 +299,7 @@
         "z": "c1efca8760f84f02",
         "name": "output",
         "serial": "50f077b814af5816",
-        "x": 770,
+        "x": 1270,
         "y": 480,
         "wires": []
     },
@@ -313,8 +315,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 230,
-        "y": 380,
+        "x": 290,
+        "y": 780,
         "wires": [
             [
                 "3794c1cf0431f98c",
@@ -334,8 +336,8 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 740,
-        "y": 220,
+        "x": 860,
+        "y": 280,
         "wires": []
     },
     {
@@ -353,7 +355,7 @@
         "resendOnRefresh": true,
         "templateScope": "local",
         "className": "",
-        "x": 870,
+        "x": 1270,
         "y": 840,
         "wires": [
             []
@@ -371,8 +373,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 600,
-        "y": 900,
+        "x": 860,
+        "y": 780,
         "wires": [
             [
                 "e6561ea6a805222b",
@@ -394,8 +396,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 820,
-        "y": 660,
+        "x": 1140,
+        "y": 600,
         "wires": []
     },
     {
@@ -410,12 +412,12 @@
         "complete": "false",
         "statusVal": "",
         "statusType": "auto",
-        "x": 800,
-        "y": 900,
+        "x": 1260,
+        "y": 940,
         "wires": []
     },
     {
-        "id": "38fd49a3e2ef9c0a",
+        "id": "75232389cba6bdd4",
         "type": "global-config",
         "env": [],
         "modules": {
